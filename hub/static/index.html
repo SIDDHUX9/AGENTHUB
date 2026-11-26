@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgentHub — Live Multi-Agent Board</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand">
+        <span class="brand-mark">AH</span>
+        <div>
+          <h1>AgentHub</h1>
+          <span class="subtitle">Local Multi-Agent Coordination</span>
+        </div>
+      </div>
+      <div id="sse-indicator" class="conn-pill conn-connecting" title="Server-Sent Events stream">
+        <span class="conn-dot"></span>
+        <span id="sse-label">Connecting…</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="task-summary" class="summary-chip">0 tasks</span>
+      <button id="new-task-btn" class="btn btn-primary" type="button">+ New task</button>
+    </div>
+  </header>
+
+  <section class="agents-section" aria-label="Registered Agents">
+    <div class="section-header">
+      <h2>Agents</h2>
+      <span class="hint">Drag a task card onto an agent to reassign</span>
+    </div>
+    <div id="agents-row" class="agents-row"></div>
+  </section>
+
+  <main class="workspace">
+    <section class="board-section" aria-label="Kanban Board">
+      <div id="kanban-board" class="kanban-board"></div>
+    </section>
+
+    <aside class="sidebar" aria-label="Activity and Knowledge">
+      <div class="sidebar-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="activity" role="tab" aria-selected="true" type="button">
+          Activity feed
+        </button>
+        <button class="tab-btn" data-tab="knowledge" role="tab" aria-selected="false" type="button">
+          Knowledge
+        </button>
+      </div>
+
+      <div id="tab-activity" class="tab-panel active">
+        <div id="activity-feed" class="feed-list"></div>
+      </div>
+
+      <div id="tab-knowledge" class="tab-panel">
+        <div class="knowledge-controls">
+          <input id="note-search" class="input" type="search" placeholder="Search notes (FTS5)…" autocomplete="off" />
+        </div>
+        <div id="knowledge-list" class="notes-list"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- New Task Modal -->
+  <div id="new-task-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-title">Create New Task</h3>
+        <button id="close-modal-btn" class="icon-btn" type="button" aria-label="Close">✕</button>
+      </div>
+      <form id="new-task-form" class="form-stack">
+        <label class="field">
+          <span>Title</span>
+          <input id="task-title-input" class="input" type="text" required placeholder="e.g. Add /health endpoint to demo app" />
+        </label>
+        <label class="field">
+          <span>Description</span>
+          <textarea id="task-desc-input" class="input textarea" rows="4" placeholder="Acceptance criteria, files involved, tests expected…"></textarea>
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>Suggested Agent</span>
+            <select id="task-agent-input" class="input">
+              <option value="">Any agent</option>
+              <option value="claude">claude</option>
+              <option value="nemotron">nemotron</option>
+              <option value="antigravity">antigravity</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Priority</span>
+            <select id="task-priority-input" class="input">
+              <option value="1">P1 — Critical</option>
+              <option value="2">P2 — High</option>
+              <option value="3" selected>P3 — Normal</option>
+              <option value="4">P4 — Low</option>
+              <option value="5">P5 — Backlog</option>
+            </select>
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button id="cancel-modal-btn" class="btn btn-ghost" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Create Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Task Detail Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop hidden">
+    <aside id="task-drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <div class="drawer-header">
+        <div>
+          <span id="drawer-task-id" class="mono-id">#0</span>
+          <h3 id="drawer-title">Task Title</h3>
+        </div>
+        <button id="close-drawer-btn" class="icon-btn" type="button" aria-label="Close drawer">✕</button>
+      </div>
+      <div id="drawer-body" class="drawer-body"></div>
+    </aside>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

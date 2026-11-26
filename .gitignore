@@ -23,6 +23,7 @@ hub/agenthub.db*
 # Runtime logs & kill switch state
 logs/
 .agenthub/
+.claude/
 
 # OS / editor artifacts
 .DS_Store
