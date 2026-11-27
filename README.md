@@ -247,7 +247,7 @@ The server refuses to bind to non-loopback hosts. Stop it with Ctrl+C.
 | Tool | Purpose |
 | --- | --- |
 | `acquire_lock(agent, path, task_id)` | Lock a repo-relative path; warns (doesn't crash) on conflict. |
-| `release_lock(agent, path)` | Release your lock. |
+| `release_lock(agent, path)` | Release your lock. Locks held on a task are also **auto-released** when it moves to `review`/`done`. |
 | `who_is_working_on(path_or_topic)` | Find agents/tasks/locks matching a path or topic. |
 
 There is **no MCP patch/delete tool**: reassignment/edits go through REST `PATCH /api/tasks/{id}`
@@ -407,7 +407,7 @@ SQLite `hub/agenthub.db` (`AGENTHUB_DB`), WAL, `foreign_keys=ON`, `busy_timeout=
 - **`task_events`** — append-only audit: `task_id`, `agent`, `event_type`, `message`, `ts`; cascade delete.
 - **`notes`** — `id`; `topic`; `content`; `tags`; `author`; `created_at`.
 - **`notes_fts`** — FTS5 virtual table over `topic/content/tags`, kept in sync by triggers.
-- **`locks`** — `path` PK; `agent`; `task_id`; `acquired_at`; cascade on task delete.
+- **`locks`** — `path` PK; `agent`; `task_id`; `acquired_at`; cascade on task delete; auto-cleared on `review`/`done`.
 
 ---
 
